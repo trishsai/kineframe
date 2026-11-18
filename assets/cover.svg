@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-label="Kineframe movement atlas">
+<rect width="1000" height="300" rx="22" fill="#e4e7d7"/><g fill="none" stroke="#aeb99c" opacity=".7"><circle cx="800" cy="150" r="125"/><circle cx="800" cy="150" r="95"/><circle cx="800" cy="150" r="65"/></g>
+<g font-family="Arial,sans-serif" fill="#263329"><text x="55" y="65" font-size="13" letter-spacing="3">MOVEMENT ATLAS</text><text x="52" y="150" font-size="62" font-weight="700" letter-spacing="-3">Kineframe</text><text x="55" y="200" font-size="22">Explore how you move.</text></g>
+<g stroke="#46593b" stroke-width="13" stroke-linecap="round" fill="none"><path d="m765 105 35 48 48 30 35 56m-83-86-43 45-48 37m63-122-50 30-28-25m78-5 44-29 40 12"/></g><circle cx="757" cy="87" r="17" fill="#637852"/><circle cx="800" cy="153" r="7" fill="#c5e56b"/>
+</svg>

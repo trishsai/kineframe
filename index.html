@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f0e8"><title>Kineframe — movement atlas</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="./"><img src="mark.svg" width="38" height="38" alt="">Kineframe</a><span class="tag">MOVEMENT ATLAS</span><a class="github" href="https://github.com/trishsai/kineframe">GitHub ↗</a></header>
+<main><section class="intro"><p class="kicker">ANATOMY / MOVEMENT</p><h1>Explore how you move.</h1><p>Select a muscle group, inspect movement patterns, and compare exercises using the equipment you have.</p></section>
+<section class="atlas" aria-label="Interactive muscle atlas">
+<div class="figure"><div class="switch" role="group" aria-label="Body view"><button id="front" aria-pressed="true">Front</button><button id="back" aria-pressed="false">Back</button></div>
+<svg id="body" viewBox="0 0 240 480" role="group" aria-label="Selectable stylized muscle groups"></svg>
+<p class="caption">Schematic muscle groups · select a region</p></div>
+<div class="detail"><p class="kicker">SELECTED REGION</p><h2 id="region"></h2><p id="description"></p>
+<label for="muscle">Muscle group</label><select id="muscle"></select>
+<label for="equipment">Available equipment</label><select id="equipment"><option value="all">All equipment</option><option value="bodyweight">Bodyweight only</option><option value="dumbbell">Dumbbells + bodyweight</option><option value="barbell">Barbell + bodyweight</option></select>
+<div id="cards" class="cards"></div></div></section>
+<section class="compare"><div class="section-head"><div><p class="kicker">MOVEMENT STUDY</p><h2>Compare movement</h2></div><button id="play">Pause</button></div>
+<div class="comparison"><article><label for="left">Movement A</label><select id="left"></select><svg id="motionA" viewBox="0 0 260 200" role="img" aria-label="Movement A schematic"></svg><p id="noteA"></p></article>
+<article><label for="right">Movement B</label><select id="right"></select><svg id="motionB" viewBox="0 0 260 200" role="img" aria-label="Movement B schematic"></svg><p id="noteB"></p></article></div>
+<label for="phase">Movement phase <span id="percent">50%</span></label><input id="phase" type="range" min="0" max="100" value="50">
+</section>
+<p class="notice">Educational schematics only. These animations are simplified and do not assess form or provide personalized training advice. See <a href="README.md">project sources</a>.</p></main>
+<footer>Kineframe · Open movement atlas · MIT</footer><script type="module" src="src/app.js"></script></body></html>
