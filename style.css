@@ -190,6 +190,7 @@ details[open]>:not(summary){animation:reveal .28s var(--ease)}
 details ol,details ul{margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.55;color:#33524c}
 details li{margin-bottom:6px}
 details p{font-size:12px;color:var(--muted)}
+.videos a,.routine details li a,.alts a,.creator li>a{display:inline-flex;align-items:center;min-height:32px}
 .alts li{display:flex;justify-content:space-between;align-items:center;list-style:none;margin-left:-20px}
 
 /* Programs and training */

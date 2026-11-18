@@ -1,1 +1,20 @@
-{"name":"kineframe","version":"1.0.0","private":true,"type":"module","scripts":{"start":"npx --yes serve .","test":"node --test"}}
+{
+  "name": "kineframe",
+  "version": "1.0.0",
+  "description": "A 3D movement atlas and local-first training log. Static site, no build step.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trishsai/kineframe.git"
+  },
+  "homepage": "https://kineframe.vercel.app",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "python3 -I tools/serve.py 8000",
+    "test": "node --test"
+  }
+}
