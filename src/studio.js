@@ -80,13 +80,14 @@ export function createStudio(app) {
         m.secondary.length ? [h('dt', {}, 'Secondary'), h('dd', {}, h('ul', { class: 'chips' }, m.secondary.map(k => h('li', {}, muscles[k]))))] : null,
         m.attachment ? [h('dt', {}, 'Equipment'), h('dd', {}, m.attachment)] : null,
         m.pulley ? [h('dt', {}, 'Pulley height'), h('dd', {}, m.pulley)] : null),
+      h('p', { class: 'care' }, h('strong', {}, 'New to this one? '), 'Start with light weight or none, move slowly, and stop if anything hurts. Have a trainer watch your form before you add load.'),
       list('Setup', m.setup, false, true), list('Execution', m.steps, true, true), list('Common mistakes', m.mistakes, false, false),
       h('details', {}, h('summary', {}, 'Alternatives'), h('ul', { class: 'alts' }, m.alternatives.map(a => h('li', {},
         h('a', { href: `#studio/${a}` }, moves[a].name), h('button', { class: 'quiet', 'aria-label': `Compare with ${moves[a].name}`, onclick: () => { compare.value = a; setCompare(a); box.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' }); } }, 'Compare'))))),
       h('details', {}, h('summary', {}, 'Sources and confidence'),
         m.refs.length ? h('ul', {}, m.refs.map(([label, url]) => h('li', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, label)))) : null,
         m.note ? h('p', {}, m.note) : null,
-        h('p', {}, 'Animated by Kineframe from general technique references. Not reviewed by a qualified coach and not a form assessment.')));
+        h('p', {}, m.refs.length ? 'The movement was drawn by hand and checked against the pages above. No qualified coach has reviewed it, and it is not a form assessment.' : 'The movement was drawn by hand from general convention. No qualified coach has reviewed it, and it is not a form assessment.')));
   }
 
   function frame({ time, total, s, phase, index }) {
