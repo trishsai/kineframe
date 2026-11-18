@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Kineframe render tool</title>
+<style>body{margin:0;background:#e3efeb;font:12px sans-serif}#stage{width:480px;height:400px;position:relative}.angle-tag{position:absolute;left:0;top:0;background:#fff;padding:2px 6px}</style>
+<div id="stage"></div><pre id="log">loading</pre>
+<script type="module">
+// Developer tool: renders posters and contact sheets through the real viewer.
+import { Viewer, loadBody } from '../src/viewer.js';
+import { moves } from '../src/data.js';
+import { motions, duration } from '../src/motions.js';
+const save = (name, blob) => fetch('/__save/' + name, { method: 'POST', body: blob });
+const viewer = new Viewer(document.getElementById('stage'), await loadBody());
+viewer.renderer.setPixelRatio(1); viewer.resize();
+const at = s => { viewer.pose(motions[viewer.id].pose(s), s); };
+
+/** Contact sheet: one row per exercise, progress 0..1, plus an optional fixed camera. */
+window.sheet = async (ids, { steps = [0, .25, .5, .75, 1], yaw, pitch, name = 'sheet', w = 320, h = 270, path = false, angle = false } = {}) => {
+  const out = Object.assign(document.createElement('canvas'), { width: w * steps.length, height: h * ids.length });
+  const g = out.getContext('2d'); g.fillStyle = '#e3efeb'; g.fillRect(0, 0, out.width, out.height);
+  const stage = document.getElementById('stage'); stage.style.width = w + 'px'; stage.style.height = h + 'px'; viewer.resize();
+  for (const [row, id] of ids.entries()) {
+    viewer.show.path = path; viewer.show.angle = angle;
+    viewer.setExercise(id, moves[id]);
+    if (yaw !== undefined) { viewer.turnTo(yaw, pitch ?? 6); }
+    for (const [col, s] of steps.entries()) {
+      at(s); viewer.pathGroup.visible = path; Object.assign(viewer.cam, viewer.goal);
+      viewer.colors.set(viewer.targetColors); viewer.mesh.geometry.attributes.color.needsUpdate = true;
+      viewer.stepCamera(1); viewer.render();
+      g.drawImage(viewer.canvas, col * w, row * h, w, h);
+      g.fillStyle = '#132d2b'; g.font = '13px sans-serif'; g.fillText(`${id} ${Math.round(s * 100)}%`, col * w + 6, row * h + 15);
+    }
+  }
+  await save(name + '.png', await new Promise(d => out.toBlob(d, 'image/png')));
+  return 'saved ' + name;
+};
+
+window.posters = async (w = 640, h = 480) => {
+  const stage = document.getElementById('stage'); stage.style.width = w + 'px'; stage.style.height = h + 'px'; viewer.resize();
+  for (const id of Object.keys(moves)) {
+    viewer.setExercise(id, moves[id]);
+    for (const [suffix, s] of [['a', 0], ['b', 1]]) { at(s); await save(`${id}-${suffix}.webp`, await viewer.still()); }
+  }
+  viewer.setMap(); viewer.paint(['chest'], []);
+  stage.style.width = '480px'; stage.style.height = '620px'; viewer.resize();
+  await save('map.webp', await viewer.still());
+  return 'posters saved';
+};
+document.getElementById('log').textContent = 'ready';
+window.viewer = viewer;
+window.ready = true;
+</script>

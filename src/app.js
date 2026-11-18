@@ -1,57 +1,68 @@
-import {regions,moves} from './data.js';
-import {figure} from './figure.js';
-const $=id=>document.getElementById(id);
-let view='front',selected='chest',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=50;
-const shapes={
- chest:'M91 78 Q105 69 118 81 L116 109 Q105 117 92 105 Q86 97 91 78 Z',
- shoulders:'M84 75 Q68 74 64 95 L77 109 91 91 Z',
- arms:'M64 103 Q55 117 55 145 L68 155 80 113 Z',
- core:'M94 116 L117 115 116 174 99 181 90 154 Z',
- quads:'M92 191 Q106 184 115 197 Q117 222 108 252 Q104 277 96 286 Q83 274 85 253 Q85 220 92 191 Z',
- back:'M88 76 L117 72 117 149 96 161 83 114 Z',
- glutes:'M87 165 Q103 159 118 175 L117 202 91 207 79 193 Z',
- hamstrings:'M87 209 L113 207 109 271 94 288 82 260 Z',
- calves:'M93 292 Q108 284 110 306 Q114 326 102 355 Q91 357 88 340 Q85 314 93 292 Z'
+import { moves } from './data.js';
+import { createStore, cleanItem, uid } from './store.js';
+import { $, h, transition, toast, reduced } from './ui.js';
+import { createExplore } from './explore.js';
+
+let storage = null;
+try { storage = window.localStorage; } catch { /* private mode */ }
+const store = createStore(storage);
+let module;
+const app = {
+  store,
+  // The 3D code and body are fetched only when a view needs them.
+  viewerModule: () => module ||= (new URLSearchParams(location.search).has('nogl') ? Promise.reject(new Error('3D disabled')) : import('./viewer.js')).catch(e => { module = null; throw e; }),
+  toggleFavorite(id) {
+    store.update(s => { s.favorites = s.favorites.includes(id) ? s.favorites.filter(f => f !== id) : [...s.favorites, id]; });
+  },
+  seen(id) {
+    store.update(s => { s.recent = [id, ...s.recent.filter(r => r !== id)].slice(0, 8); });
+  },
+  addToWorkout(id) {
+    store.update(s => {
+      if (!s.routines.length) s.routines.push({ id: uid(), name: 'My routine', days: [{ name: 'Day 1', items: [] }] });
+      const routine = s.routines.at(-1);
+      routine.days.at(-1).items.push(cleanItem({ ex: id }));
+    });
+    const r = store.state.routines.at(-1);
+    toast(`${moves[id].name} added to ${r.name}, ${r.days.at(-1).name}`, { label: 'Open', run: () => { location.hash = '#train'; } });
+  },
 };
-function drawBody(){
- const base='<path d="M120 8 C106 8 99 18 100 32 Q101 44 108 50 L106 61 Q90 64 78 72 Q63 77 59 97 Q55 115 50 137 L39 170 Q35 186 33 204 Q33 214 40 216 Q46 217 49 208 L57 186 Q70 164 76 140 L87 113 Q89 135 92 151 Q91 168 82 186 Q78 200 83 221 Q88 245 86 263 Q85 281 91 293 Q87 306 88 326 Q88 354 94 379 L96 404 Q94 415 83 424 Q76 430 82 435 L100 435 Q106 431 108 418 L110 392 Q114 369 116 343 Q119 319 115 297 Q113 284 118 266 L120 229 L122 266 Q127 284 125 297 Q121 319 124 343 Q126 369 130 392 L132 418 Q134 431 140 435 L158 435 Q164 430 157 424 Q146 415 144 404 L146 379 Q152 354 152 326 Q153 306 149 293 Q155 281 154 263 Q152 245 157 221 Q162 200 158 186 Q149 168 148 151 Q151 135 153 113 L164 140 Q170 164 183 186 L191 208 Q194 217 200 216 Q207 214 207 204 Q205 186 201 170 L190 137 Q185 115 181 97 Q177 77 162 72 Q150 64 134 61 L132 50 Q139 44 140 32 C141 18 134 8 120 8 Z"/>';
- let svg='<g fill="#698c83" stroke="#417367" stroke-width="1.5">'+base+'</g>';
- for(const [id,r] of Object.entries(regions)) if(r.view===view){
-  for(const mirror of [false,true]) svg+=`<path d="${shapes[id]}" transform="${mirror?'translate(240 0) scale(-1 1)':''}" class="region ${selected===id?'active':''}" data-region="${id}" role="button" tabindex="0" aria-label="${r.name}" aria-pressed="${selected===id}"/>`;
- }
- $('body').innerHTML=svg;
- $('body').querySelectorAll('[data-region]').forEach(el=>{
- const pick=()=>select(el.dataset.region);
- el.addEventListener('click',pick);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
- });
+
+const views = { explore: createExplore(app) };
+const lazy = { studio: () => import('./studio.js').then(m => m.createStudio(app)), programs: () => import('./programs.js').then(m => m.createPrograms(app)), train: () => import('./train.js').then(m => m.createTrain(app)) };
+const titles = { explore: 'movement atlas', studio: 'movement studio', programs: 'training library', train: 'your training' };
+const nav = $('.topnav'), indicator = $('.nav-ind');
+let current, first = true, turn = 0;
+
+function slide() {
+  const link = $(`[data-nav="${current}"]`, nav);
+  if (link) Object.assign(indicator.style, { width: `${link.offsetWidth}px`, transform: `translateX(${link.offsetLeft}px)` });
 }
-function select(id){selected=id;view=regions[id].view;render()}
-function render(){
- $('front').setAttribute('aria-pressed',view==='front');$('back').setAttribute('aria-pressed',view==='back');
- $('region').textContent=regions[selected].name;$('description').textContent=regions[selected].description;$('muscle').value=selected;
- drawBody();renderCards();
- $('regionList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===selected));
- document.querySelector('.figure-label span').textContent=view==='front'?'01 / 02':'02 / 02';
+async function route() {
+  const [name, arg] = location.hash.slice(1).split('/');
+  if (name === 'main') { $('#main').focus(); return; }
+  const next = name in titles ? name : 'explore';
+  const run = ++turn;
+  try { views[next] ||= await lazy[next](); } catch { toast('That page could not load. Check your connection and try again.'); return; }
+  if (run !== turn) return;
+  const changed = next !== current;
+  const update = () => {
+    for (const s of document.querySelectorAll('[data-view]')) s.hidden = s.dataset.view !== next;
+    if (changed) { views[current]?.hide?.(); current = next; }
+    for (const a of nav.querySelectorAll('a')) a.dataset.nav === next ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    slide();
+    views[next].show(arg);
+    document.title = `Kineframe — ${next === 'studio' && moves[arg] ? moves[arg].name : titles[next]}`;
+  };
+  if (changed && !first) {
+    transition(() => { update(); scrollTo({ top: 0, behavior: 'instant' }); $('#main').focus({ preventScroll: true }); });
+  } else {
+    update();
+    if (name === 'library') $('#library').scrollIntoView({ behavior: first || reduced() ? 'auto' : 'smooth' });
+  }
+  first = false;
 }
-function renderCards(){
- const eq=$('equipment').value;
- const ids=regions[selected].moves.filter(id=>eq==='all'||moves[id].equipment==='bodyweight'||moves[id].equipment===eq);
- $('cards').replaceChildren();
- if(!ids.length){$('cards').textContent='No matching movements in this starter catalog.';return}
- ids.forEach(id=>{const b=document.createElement('button');b.className='card';b.textContent=moves[id].name;const s=document.createElement('small');s.textContent=moves[id].equipment+' · Compare movement';b.append(s);b.onclick=()=>{$('left').value=id;paint();document.querySelector('.compare').scrollIntoView({behavior:'auto'})};$('cards').append(b)});
-}
-function paint(){for(const [sel,svg,note] of [['left','motionA','noteA'],['right','motionB','noteB']]){const id=$(sel).value;$(svg).innerHTML=figure(id,phase/100);$(note).textContent=moves[id].note}$('phase').value=phase;$('percent').textContent=Math.round(phase)+'%'}
-for(const [id,r] of Object.entries(regions)) {
- $('muscle').add(new Option(r.name,id));
- const b=document.createElement('button');b.dataset.id=id;b.textContent=r.name;b.onclick=()=>select(id);$('regionList').append(b);
-}
-for(const id of ['left','right']) for(const [key,m] of Object.entries(moves)) $(id).add(new Option(m.name,key));
-$('left').value='squat';$('right').value='goblet';
-$('front').onclick=()=>select('chest');$('back').onclick=()=>select('back');
-$('muscle').onchange=()=>select($('muscle').value);$('equipment').onchange=renderCards;
-$('left').onchange=$('right').onchange=paint;
-$('phase').oninput=()=>{playing=false;$('play').textContent='Play';phase=+$('phase').value;paint()};
-$('play').onclick=()=>{playing=!playing;if(playing)start=performance.now()-Math.acos(1-2*phase/100)*800;$('play').textContent=playing?'Pause':'Play'};
-$('play').textContent=playing?'Pause':'Play';
-let start=performance.now(),lastPaint=0;function tick(now){if(playing&&now-lastPaint>30){phase=(1-Math.cos((now-start)/800))/2*100;paint();lastPaint=now}requestAnimationFrame(tick)}
-render();paint();requestAnimationFrame(tick);
+addEventListener('hashchange', route);
+addEventListener('resize', slide);
+document.fonts?.ready.then(slide);
+route();
