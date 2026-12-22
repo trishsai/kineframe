@@ -1,20 +1,48 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e8f1ef"><title>Kineframe — movement atlas</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head><body>
-<header><a class="brand" href="./"><img src="mark.svg" width="38" height="38" alt="">Kineframe</a><span class="tag">MOVEMENT ATLAS</span><nav class="topnav" aria-label="Atlas navigation"><a href="#atlas">Atlas</a><a href="#study">Movement study</a></nav><a class="github" href="https://github.com/trishsai/kineframe">GitHub ↗</a></header>
-<main><section class="intro"><p class="kicker">ANATOMY / MOVEMENT</p><h1>Movement, made visible.</h1><p>Explore muscle groups and see how each exercise moves. A clearer way to learn what your body is doing.</p></section>
-<div class="facts"><span>9 muscle regions</span><span>13 movement studies</span><span>Side-by-side study</span></div>
-<section id="atlas" class="atlas" aria-label="Interactive muscle atlas">
-<nav class="regions" aria-label="Muscle regions"><p class="kicker">REGIONS</p><div id="regionList"></div></nav>
-<div class="figure"><div class="figure-label">BODY MAP <span>01 / 02</span></div><div class="switch" role="group" aria-label="Body view"><button id="front" aria-pressed="true">Front</button><button id="back" aria-pressed="false">Back</button></div>
-<svg id="body" viewBox="0 0 240 480" role="group" aria-label="Selectable stylized muscle groups"></svg>
-<p class="caption">Select a region to explore</p></div>
-<div class="detail"><p class="kicker">SELECTED REGION</p><h2 id="region"></h2><p id="description"></p>
-<label for="muscle">Muscle group</label><select id="muscle"></select>
-<label for="equipment">Available equipment</label><select id="equipment"><option value="all">All equipment</option><option value="bodyweight">Bodyweight only</option><option value="dumbbell">Dumbbells + bodyweight</option><option value="barbell">Barbell + bodyweight</option></select>
-<div id="cards" class="cards"></div></div></section>
-<section id="study" class="compare"><div class="section-head"><div><p class="kicker">MOVEMENT STUDY</p><h2>See the movement</h2></div><button id="play">Pause</button></div>
-<div class="comparison"><article><label for="left">Movement A</label><select id="left"></select><svg id="motionA" viewBox="0 0 260 200" role="img" aria-label="Movement A schematic"></svg><p id="noteA"></p></article>
-<article><label for="right">Movement B</label><select id="right"></select><svg id="motionB" viewBox="0 0 260 200" role="img" aria-label="Movement B schematic"></svg><p id="noteB"></p></article></div>
-<label for="phase">Movement phase <span id="percent">50%</span></label><input id="phase" type="range" min="0" max="100" value="50">
-</section>
-<p class="notice">Illustrated movement studies. These simplified animations do not assess form or provide personalized training advice. See <a href="README.md">project sources</a>.</p></main>
-<footer>Kineframe · Open movement atlas · MIT</footer><script type="module" src="src/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8f1ef">
+<meta name="description" content="A 3D movement atlas and training log. See how each exercise moves, which muscles work, and keep your workouts.">
+<title>Kineframe — movement atlas</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Manrope:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="brand" href="#explore"><img src="mark.svg" width="38" height="38" alt="">Kineframe</a>
+  <nav class="topnav" aria-label="Main">
+    <span class="nav-ind" aria-hidden="true"></span>
+    <a href="#explore" data-nav="explore">Atlas</a>
+    <a href="#studio" data-nav="studio">Studio</a>
+    <a href="#programs" data-nav="programs">Programs</a>
+    <a href="#train" data-nav="train">Train</a>
+  </nav>
+  <a class="github" href="https://github.com/trishsai/kineframe">GitHub ↗</a>
+</header>
+<main id="main" tabindex="-1">
+  <div data-view="explore">
+    <section class="intro">
+      <p class="kicker">Anatomy / movement</p>
+      <h1>Movement, made visible.</h1>
+      <p>Pick a muscle, watch the movement from any angle, and keep track of what you lift.</p>
+    </section>
+    <section id="atlas" class="atlas" aria-label="Interactive muscle atlas"></section>
+    <section id="library" class="library" aria-label="Exercise library"></section>
+  </div>
+  <div data-view="studio" id="studio" hidden></div>
+  <div data-view="programs" id="programs" hidden></div>
+  <div data-view="train" id="train" hidden></div>
+  <noscript><p class="notice">Kineframe needs JavaScript for its atlas and training log.</p></noscript>
+  <p class="notice">Demonstrations are educational and have not been reviewed by a qualified coach. They do not assess your form or give personal training advice. <a href="https://github.com/trishsai/kineframe#readme">Sources and licences</a>.</p>
+</main>
+<footer>Kineframe · Open movement atlas · MIT · Body model CC0 from MakeHuman</footer>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>
