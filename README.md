@@ -17,6 +17,8 @@
 
 <p align="center"><img src="assets/screenshot.png" width="100%" alt="Kineframe's mint and teal atlas with an interactive 3D muscle map and chest exercises"></p>
 
+Kineframe is for people learning the gym: it shows how an exercise moves from any angle, which muscles do the work, and what the common mistakes are, then lets you log the workout. It is a static website with no account, backend or build step.
+
 ## Explore
 
 | View | Experience |
@@ -26,12 +28,28 @@
 | **Programs** | Browse original example routines and linked public approaches from three educators. |
 | **Train** | Build sessions, log sets, use the rest timer, and review volume and progression. |
 
+30 exercises: 6 bodyweight, 7 dumbbell, 1 barbell, 13 cable and 3 machine. Every cable exercise lists its attachment and pulley height.
+
 ## Under the hood
 
 - **Contact-aware animation** uses a two-bone inverse-kinematics solver, shoulder motion, twist bones and grip targets. Authored phases use minimum-jerk easing.
 - **WebGL rendering** combines a skinned model, equipment geometry, muscle highlighting and a spring-damped camera. Still images provide a fallback when WebGL is unavailable.
 - **Local-first storage** keeps training data in the browser, with validated JSON import and export.
 - **Accessible controls** include keyboard camera controls, text-based muscle selection and reduced-motion support.
+
+## Status
+
+The app is complete and live at [kineframe.vercel.app](https://kineframe.vercel.app); `npm test` runs 19 automated checks and CI runs them on every push. What it does not do:
+
+- **Technique is not validated.** The movements were authored by hand, not captured from athletes, and no coach or physiotherapist has reviewed them. Face pull and cable pull-through have no dedicated reference page. See "Sources and confidence" under each exercise.
+- **It gives no personal advice.** It does not assess your form, and its progression hints are a simple double-progression rule.
+- **Data stays on one device.** Workouts are saved in your browser's local storage. There is no sync, so export a copy before clearing browser data.
+- **Not tested on real phones or a screen reader.** Layouts were checked at phone, tablet and desktop widths in a browser, and keyboard, touch and reduced-motion behaviour are implemented, but I have not run VoiceOver, TalkBack or physical-device tests.
+- **WebGL is required for the 3D view.** Without it, still images are shown.
+
+## Privacy
+
+No analytics, cookies or accounts. The only third-party request is the DM Sans and Manrope fonts from Google Fonts. Workout data never leaves your browser.
 
 ## Run locally
 
