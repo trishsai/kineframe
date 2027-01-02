@@ -52,6 +52,7 @@ async function route() {
     for (const a of nav.querySelectorAll('a')) a.dataset.nav === next ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     slide();
     views[next].show(arg);
+    document.documentElement.dataset.routed = '';
     document.title = `Kineframe — ${next === 'studio' && moves[arg] ? moves[arg].name : titles[next]}`;
   };
   if (changed && !first) {

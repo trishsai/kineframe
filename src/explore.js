@@ -70,6 +70,8 @@ export function createExplore(app) {
   async function loadMap() {
     if (viewer || loading) return;
     loading = true;
+    // The still picture goes up first; the 3D library and body come after it, so they don't compete for the connection.
+    await fallback.decode().catch(() => {});
     try {
       const { Viewer, loadBody } = await app.viewerModule();
       viewer = new Viewer(stage, await loadBody(), { map: true, label: 'Body map. Use the region buttons to choose a muscle group',

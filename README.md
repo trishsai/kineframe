@@ -49,7 +49,7 @@ The app is complete and live at [kineframe.vercel.app](https://kineframe.vercel.
 
 ## Privacy
 
-No analytics, cookies or accounts. The only third-party request is the DM Sans and Manrope fonts from Google Fonts. Workout data never leaves your browser.
+No analytics, cookies, accounts or third-party requests. Workout data never leaves your browser.
 
 ## Run locally
 
