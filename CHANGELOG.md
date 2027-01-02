@@ -6,6 +6,7 @@ No tagged releases yet; the live site is built from `main`.
 
 - Fonts are served by the site itself, and the atlas's modules and still picture are fetched up front.
 - The 3D library and body are fetched after the still picture is up.
+- A link straight to the exercise library no longer fetches the 3D map until the map is scrolled to.
 - Opening a link straight to Studio, Programs or Train no longer makes the footer jump.
 
 ## 2026-12-22: 3D rebuild

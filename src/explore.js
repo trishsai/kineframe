@@ -90,5 +90,7 @@ export function createExplore(app) {
   select(region, { turn: false });
   renderLibrary();
   app.store.subscribe(renderLibrary);
-  return { show() { loadMap(); renderLibrary(); } };
+  // The 3D map is fetched once it is on screen or close to it, so a link straight to the library doesn't pay for it first.
+  const near = new IntersectionObserver(seen => { if (seen.some(e => e.isIntersecting)) loadMap(); }, { rootMargin: '-96px 0px 200px' });   // 96px: what the header covers
+  return { show() { near.unobserve(stage); near.observe(stage); renderLibrary(); } };
 }
