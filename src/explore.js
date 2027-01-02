@@ -42,11 +42,14 @@ export function createExplore(app) {
       h('label', { for: 'regionFilter' }, h('span', { class: 'sr-only' }, 'Muscle region'), regionSelect), favOnly, equipment.el),
     recent, count, grid);
 
-  function card(m) {
+  // Opened straight from a link, the first cards are the page, so their pictures go ahead of the rest.
+  const deep = location.hash === '#library';
+  function card(m, i) {
+    const first = deep && i < 2;
     const fav = app.store.state.favorites.includes(m.id);
     return h('li', { class: 'card', style: `view-transition-name: card-${m.id}` },
       h('a', { href: `#studio/${m.id}` },
-        h('span', { class: 'thumb' }, h('img', { src: poster(m.id), alt: '', width: 640, height: 480, loading: 'lazy' }),
+        h('span', { class: 'thumb' }, h('img', { src: poster(m.id), alt: '', width: 640, height: 480, loading: first ? 'eager' : 'lazy', fetchpriority: first && 'high' }),
           h('img', { class: 'end', src: poster(m.id, true), alt: '', width: 640, height: 480, loading: 'lazy' })),
         h('b', {}, m.name), h('small', {}, `${equipmentTypes[m.equipment]} · ${m.primary.map(k => muscles[k]).join(', ')}`)),
       h('button', { class: 'fav', 'aria-pressed': String(fav), 'aria-label': `Favorite ${m.name}`, title: fav ? 'Remove favorite' : 'Add favorite', onclick: () => app.toggleFavorite(m.id) }, '★'));
