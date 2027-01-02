@@ -58,6 +58,8 @@ header.site{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap
 .github{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;font-size:13px;font-weight:700}
 
 main{max-width:1500px;margin:auto;padding:0 max(4vw,16px) 64px}
+/* Holds the atlas's room until the script has drawn it, so the footer doesn't paint high and then get pushed down. */
+@media(scripting:enabled){[data-view=explore]:has(#library:empty){min-height:200vh}}
 .kicker{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#276d5f}
 .intro{display:grid;grid-template-columns:1.3fr .7fr;align-items:end;gap:8px 40px;padding:52px 0 28px}
 .intro .kicker{grid-column:1/-1}
